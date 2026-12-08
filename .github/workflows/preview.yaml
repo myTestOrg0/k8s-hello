@@ -30,7 +30,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.ref_protected && github.event.repository.default_branch == 'main'
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: write
     uses: myTestOrg0/actions/.github/workflows/k8s-preview.yml@main
     secrets:
       HARBOR_IAAC_DEV_TOKEN: ${{ secrets.HARBOR_IAAC_DEV_TOKEN }}

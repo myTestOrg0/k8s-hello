@@ -20,7 +20,8 @@ pushes `k8s-hello:pr-<number>` to Harbor, and commits
 The descriptor records the image digest, source commit SHA and UTC `updated`
 timestamp in `YYYYMMDDHHMM` format. Delete removes that descriptor from the
 charts branch and skips image publishing. The **Publish preview** summary shows
-the result and links to the charts commit when one was made.
+the result and links to the charts commit when one was made. The workflow also
+comments on the PR with the preview hostname after deploy or confirms deletion.
 
 ### Repository setup
 
