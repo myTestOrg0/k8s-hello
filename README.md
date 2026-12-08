@@ -48,11 +48,13 @@ comments on the PR with the preview hostname after deploy or confirms deletion.
    App's PEM private key as the environment secret `K8S_HELM_UPDATER_DEVOPS_APP_PRIVATE_KEY`.
    Keep the private key at environment scope. The deploy job mints a short-lived
    installation token limited to the configured charts repository.
-6. Configure the chart repository, descriptor branch, chart revision and path
-   in `.github/workflows/preview.yaml`. The branch must already exist and
-   the ApplicationSets must watch their respective `previews/dev/*.yaml`
-   and `previews/staging/*.yaml` paths. Set `name_parameter` to the chart's
-   actual name override path.
+6. Configure the charts repository in `.github/workflows/preview.yaml`.
+   The reusable workflow defaults the descriptor branch to `preview`, the
+   chart revision to `main`, and the image name and chart path to `app`.
+   Set an input explicitly when the app needs a different value. The descriptor
+   branch must already exist and the ApplicationSets must watch their respective
+   `previews/dev/*.yaml` and `previews/staging/*.yaml` paths. Set
+   `name_parameter` to the chart's actual name override path.
 
 This caller targets `myTestOrg0/helm-charts-devops` and Harbor project
 `team-test` for IaaC. The charts repository branch `preview` holds

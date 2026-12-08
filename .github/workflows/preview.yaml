@@ -45,10 +45,6 @@ jobs:
       registry: ${{ vars[inputs.preview_env == 'staging' && 'PREVIEW_STAGING_REGISTRY_URL' || 'PREVIEW_DEV_REGISTRY_URL'] || vars.REGISTRY_URL }}
       registry_username: ${{ vars.REGISTRY_USERNAME }}
       harbor_project: team-test
-      image: k8s-hello
-      dockerfile: Dockerfile
       charts_repository: myTestOrg0/helm-charts-devops
-      charts_branch: preview
       chart_revision: ramiz_argocd_tests
-      chart_path: k8s-hello
       name_parameter: k8s-hello.name
