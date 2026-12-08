@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       pr_number:
-        description: Pull request number
+        description: Open pull request for the selected feature branch
         required: true
         type: string
       preview_env:
@@ -12,40 +12,31 @@ on:
         default: dev
         type: choice
         options: [dev, staging]
-  workflow_call:
-    inputs:
-      pr_number:
-        required: true
-        type: string
-      preview_env:
-        required: true
-        type: string
 
 permissions: {}
 
 jobs:
   dispatch:
-    if: github.ref_type == 'branch'
-    runs-on: ubuntu-22.04
+    if: github.ref_type == 'branch' && github.ref_name != 'main'
+    runs-on: ubuntu-24.04
     permissions:
       actions: write
     steps:
-      - name: Dispatch preview build on this branch
+      - name: Dispatch preview to main
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ inputs.pr_number }}
           PREVIEW_ENV: ${{ inputs.preview_env }}
         run: |
           set -euo pipefail
 
-          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,9}$ ]]
           [[ "$PREVIEW_ENV" == dev || "$PREVIEW_ENV" == staging ]]
 
           gh workflow run preview.yaml \
-            --repo "$GH_REPO" \
-            --ref "$GITHUB_REF_NAME" \
-            -f action=deploy \
+            --repo "$GITHUB_REPOSITORY" \
+            --ref main \
             -f pr_number="$PR_NUMBER" \
+            -f source_branch="$GITHUB_REF_NAME" \
             -f preview_env="$PREVIEW_ENV"
