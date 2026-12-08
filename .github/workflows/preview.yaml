@@ -1,0 +1,20 @@
+name: Preview environment
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Action to perform"
+        required: true
+        type: choice
+        options:
+          - deploy
+          - remove
+      pr_number:
+        description: "PR number to simulate"
+        required: true
+        type: string
+jobs:
+  stub:
+    runs-on: ubuntu-22.04
+    steps:
+      - run: echo "stub"
