@@ -1,10 +1,15 @@
-name: Request preview
+name: Preview stands management
 
 on:
   workflow_dispatch:
     inputs:
+      action:
+        description: Preview operation
+        default: deploy
+        type: choice
+        options: [deploy, delete]
       pr_number:
-        description: Open pull request for the selected feature branch
+        description: Pull request for the selected feature branch
         required: true
         type: string
       preview_env:
@@ -26,17 +31,20 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          PREVIEW_ACTION: ${{ inputs.action }}
           PR_NUMBER: ${{ inputs.pr_number }}
           PREVIEW_ENV: ${{ inputs.preview_env }}
         run: |
           set -euo pipefail
 
           [[ "$PR_NUMBER" =~ ^[1-9][0-9]{0,9}$ ]]
+          [[ "$PREVIEW_ACTION" == deploy || "$PREVIEW_ACTION" == delete ]]
           [[ "$PREVIEW_ENV" == dev || "$PREVIEW_ENV" == staging ]]
 
           gh workflow run preview.yaml \
             --repo "$GITHUB_REPOSITORY" \
             --ref main \
+            -f action="$PREVIEW_ACTION" \
             -f pr_number="$PR_NUMBER" \
             -f source_branch="$GITHUB_REF_NAME" \
             -f preview_env="$PREVIEW_ENV"
