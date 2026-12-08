@@ -1,0 +1,45 @@
+name: web
+
+image:
+  name: private/docker/k8s-hello
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 56Mi
+  requests:
+    cpu: 100m
+    memory: 56Mi
+
+startupProbe:
+  httpGet:
+    path: /healthz
+    port: 8080
+  failureThreshold: 3
+  periodSeconds: 3
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 8080
+    httpHeaders:
+  initialDelaySeconds: 3
+  periodSeconds: 3
+readinessProbe:
+  httpGet:
+    path: /healthz
+    port: 8080
+  initialDelaySeconds: 3
+  periodSeconds: 3
+
+service:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+    - name: metrics
+      port: 8090
+      targetPort: 8090
+
+ingress:
+  ingressClassName: nginx-internal

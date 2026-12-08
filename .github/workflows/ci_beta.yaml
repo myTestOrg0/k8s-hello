@@ -1,0 +1,96 @@
+name: CI Beta
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  gitversion:
+    runs-on: ubuntu-22.04
+
+    outputs:
+      version: ${{ steps.version.outputs.majorMinorPatch }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install GitVersion
+        uses: gittools/actions/gitversion/setup@v1.2.0
+        with:
+          versionSpec: "5.x"
+
+      - name: Determine Version
+        id: version
+        uses: gittools/actions/gitversion/execute@v1.2.0
+        with:
+          useConfigFile: true
+
+  update-image-tag-beta:
+    runs-on: ubuntu-22.04
+
+    needs:
+      - gitversion
+
+    if: |
+      always() &&
+      !failure()
+
+    strategy:
+      matrix:
+        env:
+          - k8s-sandbox
+          - k8s-br3d-sandbox
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Push new image.tag
+        run: |
+          git config --global user.name 'k8s-hello'
+          git config --global user.email 'ci@github.com'
+
+          git pull origin main
+
+          cd helm-chart
+
+          sed -i 's/appVersion:.*/appVersion: ${{ needs.gitversion.outputs.version }}/g' Chart.yaml
+          sed -i 's/tag:.*/tag: ${{ needs.gitversion.outputs.version }}/g' values-${{ matrix.env }}.yaml
+
+          git add values-${{ matrix.env }}.yaml Chart.yaml
+          git commit -m "Version of 'helm-chart/values-${{ matrix.env }}.yaml' has been updated to '${{ needs.gitversion.outputs.version }}'"
+
+          git push origin main --force
+
+  update-repo-tag:
+    runs-on: ubuntu-22.04
+
+    needs:
+      - gitversion
+      - update-image-tag-beta
+
+    if: |
+      always() &&
+      !failure()
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Push new image.tag
+        run: |
+          git config --global user.name 'k8s-hello'
+          git config --global user.email 'ci@github.com'
+
+          git pull origin main
+
+          git tag "${{ needs.gitversion.outputs.version }}" --force
+
+          git push origin main --tags

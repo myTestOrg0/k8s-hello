@@ -1,0 +1,12 @@
+image:
+  registry: harbor.br3d.k8s-sandbox.org
+  tag: 0.3.0
+ingress:
+  rules:
+    - host: beta-hello.br3d.k8s-sandbox.org
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - hosts:
+        - beta-hello.br3d.k8s-sandbox.org

@@ -1,0 +1,12 @@
+image:
+  registry: harbor.rami-2.k8s-sandbox.org
+  tag: 0.3.0
+ingress:
+  rules:
+    - host: beta-hello.rami-2.k8s-sandbox.org
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - hosts:
+        - beta-hello.rami-2.k8s-sandbox.org

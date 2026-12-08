@@ -1,0 +1,12 @@
+image:
+  registry: harbor.choooze.k8s-sandbox.org
+  tag: latest
+ingress:
+  rules:
+    - host: k8s-hello.choooze.k8s-sandbox.org
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - hosts:
+        - k8s-hello.choooze.k8s-sandbox.org

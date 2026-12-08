@@ -1,0 +1,13 @@
+image:
+  registry: harbor.k8s-sandbox.org
+  tag: 0.3.0
+
+ingress:
+  rules:
+    - host: beta-hello.k8s-sandbox.org
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - hosts:
+        - beta-hello.k8s-sandbox.org
