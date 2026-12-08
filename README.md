@@ -7,17 +7,20 @@ Deploying into a new kubernetes cluster
 
 ## PR previews
 
-Open **Actions → Request preview → Run workflow**, select your feature branch,
-and enter its open PR number and target environment (`dev` or `staging`).
-The request uses the built-in Actions token to dispatch **Publish preview**
-on `main`.
+Open **Actions → Preview stands management → Run workflow**, select your feature
+branch, and enter its PR number and target environment (`dev` or `staging`).
+Choose **deploy** to build an open PR or **delete** to remove its descriptor.
+Delete also accepts a closed PR while its feature branch is still available.
+The request dispatches **Publish preview** on `main`.
 
 The reusable workflow verifies that the PR belongs to this repository and that
-its head matches the selected branch. It builds the exact PR commit without
-publishing credentials, pushes `k8s-hello:pr-<number>` to Harbor, and commits
+its head matches the selected branch. Deploy builds the exact PR commit,
+pushes `k8s-hello:pr-<number>` to Harbor, and commits
 `previews/<environment>/k8s-hello-pr-<number>.yaml` to the team charts branch.
-The **Publish preview** summary includes the descriptor and a link to the
-commit. The descriptor uses the image digest and the source commit SHA.
+The descriptor records the image digest, source commit SHA and UTC `updated`
+timestamp in `YYYYMMDDHHMM` format. Delete removes that descriptor from the
+charts branch and skips image publishing. The **Publish preview** summary shows
+the result and links to the charts commit when one was made.
 
 ### Repository setup
 
@@ -32,7 +35,7 @@ commit. The descriptor uses the image digest and the source commit SHA.
 3. Create one GitHub Actions environment named `preview`. Set **Deployment
    branches and tags** to **Selected branches and tags** and add a single
    **Branch** rule for `main`. Add the Harbor robot tokens as environment
-   secrets `HARBOR_DEV_TOKEN` and `HARBOR_STAGE_TOKEN`. The reusable
+   secrets `HARBOR_IAAC_DEV_TOKEN` and `HARBOR_STAGE_TOKEN`. The reusable
    workflow's `target` input selects the matching token.
 4. Register a GitHub App with repository **Contents → Read and write** and
    install it on the target charts repository using **Only select repositories**.

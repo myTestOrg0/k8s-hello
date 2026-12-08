@@ -1,11 +1,16 @@
 name: Publish preview
-run-name: Preview PR #${{ inputs.pr_number }} (${{ inputs.preview_env }})
+run-name: ${{ inputs.action }} preview for PR #${{ inputs.pr_number }} (${{ inputs.preview_env }})
 
 on:
   workflow_dispatch:
     inputs:
+      action:
+        description: Preview operation
+        default: deploy
+        type: choice
+        options: [deploy, delete]
       pr_number:
-        description: Open pull request number
+        description: Pull request number
         required: true
         type: string
       source_branch:
@@ -32,6 +37,7 @@ jobs:
       HARBOR_STAGE_TOKEN: ${{ secrets.HARBOR_STAGE_TOKEN }}
       K8S_HELM_UPDATER_DEVOPS_APP_PRIVATE_KEY: ${{ secrets.K8S_HELM_UPDATER_DEVOPS_APP_PRIVATE_KEY }}
     with:
+      action: ${{ inputs.action }}
       pr_number: ${{ inputs.pr_number }}
       source_branch: ${{ inputs.source_branch }}
       target: ${{ inputs.preview_env }}
