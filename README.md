@@ -12,6 +12,9 @@ branch, and enter its PR number and target environment (`dev` or `staging`).
 Choose **deploy** to build an open PR or **delete** to remove its descriptor.
 Delete also accepts a closed PR while its feature branch is still available.
 The request dispatches **Publish preview** on `main`.
+When a same-repository PR is closed or merged, **Publish preview** runs on
+protected `main` and removes any descriptors for that PR in both targets.
+It can do this after the feature branch has been deleted.
 
 The reusable workflow verifies that the PR belongs to this repository and that
 its head matches the selected branch. Deploy builds the exact PR commit,
