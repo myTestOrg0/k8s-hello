@@ -41,10 +41,17 @@ jobs:
       pr_number: ${{ inputs.pr_number }}
       source_branch: ${{ inputs.source_branch }}
       target: ${{ inputs.preview_env }}
+      # App's name
       app: k8s-hello
       registry: ${{ vars[inputs.preview_env == 'staging' && 'PREVIEW_STAGING_REGISTRY_URL' || 'PREVIEW_DEV_REGISTRY_URL'] || vars.REGISTRY_URL }}
       registry_username: ${{ vars.REGISTRY_USERNAME }}
       harbor_project: team-test
       charts_repository: myTestOrg0/helm-charts-devops
+      # Defaults to 'main' of omited
       chart_revision: ramiz_argocd_tests
       name_parameter: k8s-hello.name
+      # Optional. Needs to be specified when there are multiple aliases in Charts.yaml
+      additional_name_aliases: '["k8s-hello-second"]'
+      # Optional. Needs to be specified when there are multiple aliases in Charts.yaml.
+      # Teels the applicationset which alias contains the Ingress resource.
+      ingress_component: k8s-hello
