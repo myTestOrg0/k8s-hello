@@ -7,35 +7,46 @@ Deploying into a new kubernetes cluster
 
 ## PR previews
 
-Open **Actions → Preview stands management → Run workflow**, select your feature
-branch, and enter its PR number and target environment (`dev` or `staging`).
+Open **Actions → Preview stands management → Run workflow**, select `main`
+in the branch dropdown, and enter the PR number and target environment (`dev` or `staging`).
 Choose **deploy** to build an open PR or **delete** to remove its descriptor.
-Delete also accepts a closed PR while its feature branch is still available.
-The request dispatches **Publish preview** on `main`.
-When a same-repository PR is closed or merged, **Publish preview** runs on
+Delete also accepts a closed PR after its feature branch has been deleted.
+When a same-repository PR is closed or merged, the workflow runs on
 protected `main` and removes any descriptors for that PR in both targets.
-It can do this after the feature branch has been deleted.
 
-The reusable workflow verifies that the PR belongs to this repository and that
-its head matches the selected branch. Deploy builds the exact PR commit,
+The reusable workflow looks up the PR by number and verifies that its head
+belongs to this repository. Deploy builds the exact PR head commit,
 pushes `k8s-hello:pr-<number>` to Harbor, and commits
 `previews/<environment>/k8s-hello-pr-<number>.yaml` to the team charts branch.
 The descriptor records the image digest, source commit SHA and UTC `updated`
 timestamp in `YYYYMMDDHHMM` format. Delete removes that descriptor from the
-charts branch and skips image publishing. The **Publish preview** summary shows
+charts branch and skips image publishing. The workflow summary shows
 the result and links to the charts commit when one was made. The workflow also
 comments on the PR with the preview hostname after deploy or confirms deletion.
+
+### What the workflow checks
+
+- The run uses the protected default branch. Manual requests target either
+  `dev` or `staging`. Only a matching PR-close event can delete both targets.
+- The PR number resolves to a same-repository head commit. Deploy requires an
+  open PR, and an optional branch supplied by an older caller must match its head.
+- The app name and charts repository and branch have valid formats. For deploy,
+  the workflow also checks the Harbor image reference, Helm override syntax,
+  and that aliases produce distinct preview resource names.
+- Before pushing the image and again before committing the descriptor, the
+  workflow checks that the PR is still open at the same commit. Automatic
+  deletion checks that the PR is still closed.
 
 ### Repository setup
 
 1. Publish `k8s-preview.yml` to `myTestOrg0/actions`. Set `main` as the app
-   repository's default branch, protect it, and merge both app workflows there.
+   repository's default branch, protect it, and merge `.github/workflows/preview.yaml` there.
    Enable the reusable workflow in the app's Actions policy if it uses an
    allowlist.
-2. Set the app repository's Actions variable `REGISTRY_USERNAME` to the robot
-   account for the preview project. Set `REGISTRY_URL` for a shared Harbor
-   hostname, or set `PREVIEW_DEV_REGISTRY_URL` and
-   `PREVIEW_STAGING_REGISTRY_URL` to override it for each target.
+2. Set the app repository's Actions variable `REGISTRY_USERNAME` to the staging
+   Harbor robot account. Set `PREVIEW_STAGING_REGISTRY_URL` or `REGISTRY_URL` to
+   the staging Harbor hostname. The reusable workflow sets the IaaC dev registry
+   and robot username.
 3. Create one GitHub Actions environment named `preview`. Set **Deployment
    branches and tags** to **Selected branches and tags** and add a single
    **Branch** rule for `main`. Add the Harbor robot tokens as environment
