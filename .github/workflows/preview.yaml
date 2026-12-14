@@ -1,11 +1,8 @@
 name: Preview stands management
 run-name: >-
-  ${{ github.event_name == 'pull_request_target' && format('Delete previews for PR #{0}', github.event.pull_request.number)
-  || format('{0} preview for PR #{1} ({2})', inputs.action, inputs.pr_number, inputs.preview_env) }}
+  ${{ format('{0} preview for PR #{1} ({2})', inputs.action, inputs.pr_number, inputs.preview_env) }}
 
 on:
-  pull_request_target:
-    types: [closed]
   workflow_dispatch:
     inputs:
       action:
@@ -27,7 +24,6 @@ permissions: {}
 
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
       pull-requests: write
@@ -37,9 +33,9 @@ jobs:
       HARBOR_STAGE_TOKEN: ${{ secrets.HARBOR_STAGE_TOKEN }}
       K8S_HELM_UPDATER_DEVOPS_APP_PRIVATE_KEY: ${{ secrets.K8S_HELM_UPDATER_DEVOPS_APP_PRIVATE_KEY }}
     with:
-      action: ${{ github.event_name == 'pull_request_target' && 'delete' || inputs.action }}
-      pr_number: ${{ github.event_name == 'pull_request_target' && format('{0}', github.event.pull_request.number) || inputs.pr_number }}
-      target: ${{ github.event_name == 'pull_request_target' && 'all' || inputs.preview_env }}
+      action: ${{ inputs.action }}
+      pr_number: ${{ inputs.pr_number }}
+      target: ${{ inputs.preview_env }}
       app: k8s-hello
       registry: ${{ vars.PREVIEW_STAGING_REGISTRY_URL || vars.REGISTRY_URL }}
       registry_username: ${{ vars.REGISTRY_USERNAME }}

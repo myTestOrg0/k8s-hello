@@ -11,8 +11,9 @@ Open **Actions → Preview stands management → Run workflow**, select `main`
 in the branch dropdown, and enter the PR number and target environment (`dev` or `staging`).
 Choose **deploy** to build an open PR or **delete** to remove its descriptor.
 Delete also accepts a closed PR after its feature branch has been deleted.
-When a same-repository PR is closed or merged, the workflow runs on
-protected `main` and removes any descriptors for that PR in both targets.
+The team charts repository's cleanup workflow removes descriptors older than
+72 hours when its schedule is enabled on the default branch. Use manual delete
+to remove a preview sooner.
 
 The reusable workflow looks up the PR by number and verifies that its head
 belongs to this repository. Deploy builds the exact PR head commit,
@@ -26,16 +27,17 @@ comments on the PR with the preview hostname after deploy or confirms deletion.
 
 ### What the workflow checks
 
-- The run uses the protected default branch. Manual requests target either
-  `dev` or `staging`. Only a matching PR-close event can delete both targets.
+- Manual requests target one environment, either `dev` or `staging`.
+- GitHub allows only `main` to use the `preview` environment for image publishing
+  and descriptor updates. A deploy dispatched from another branch can still
+  validate and build without those credentials.
 - The PR number resolves to a same-repository head commit. Deploy requires an
   open PR, and an optional branch supplied by an older caller must match its head.
 - The app name and charts repository and branch have valid formats. For deploy,
   the workflow also checks the Harbor image reference, Helm override syntax,
   and that aliases produce distinct preview resource names.
 - Before pushing the image and again before committing the descriptor, the
-  workflow checks that the PR is still open at the same commit. Automatic
-  deletion checks that the PR is still closed.
+  workflow checks that the PR is still open at the same commit.
 
 ### Repository setup
 
@@ -50,8 +52,9 @@ comments on the PR with the preview hostname after deploy or confirms deletion.
 3. Create one GitHub Actions environment named `preview`. Set **Deployment
    branches and tags** to **Selected branches and tags** and add a single
    **Branch** rule for `main`. Add the Harbor robot tokens as environment
-   secrets `HARBOR_IAAC_DEV_TOKEN` and `HARBOR_STAGE_TOKEN`. The reusable
-   workflow's `target` input selects the matching token.
+   secrets `HARBOR_IAAC_DEV_TOKEN` and `HARBOR_STAGE_TOKEN`. Keep both tokens at
+   environment scope. The reusable workflow's `target` input selects the
+   matching token.
 4. Register a GitHub App with repository **Contents → Read and write** and
    install it on the target charts repository using **Only select repositories**.
    The App must be allowed to commit directly to the descriptor branch. If a
