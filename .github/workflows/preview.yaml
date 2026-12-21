@@ -28,9 +28,7 @@ jobs:
       contents: read
       pull-requests: write
     uses: myTestOrg0/actions/.github/workflows/k8s-preview.yml@main
-    secrets:
-      HARBOR_IAAC_DEV_TOKEN: ${{ secrets.HARBOR_IAAC_DEV_TOKEN }}
-      HARBOR_STAGE_TOKEN: ${{ secrets.HARBOR_STAGE_TOKEN }}
+    secrets: inherit
     with:
       helm_updater_team: DEVOPS
       action: ${{ inputs.action }}
